@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TryOut ASAS Bahasa Inggris Kelas IX - SMP IT Fitrah Hanniah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- html2pdf.js untuk export laporan ke PDF secara instan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Style khusus saat mencetak/PDF */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <header class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shadow-inner">
+                    <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">ASAS Bahasa Inggris Kelas IX</h1>
+                    <p class="text-xs text-emerald-100/90">SMP Islam Terpadu Fitrah Hanniah • TA 2026/2027</p>
+                </div>
+            </div>
+
+            <!-- Info Peserta & Timer saat Ujian Berlangsung -->
+            <div id="quizHeaderInfo" class="hidden items-center gap-3 sm:gap-5">
+                <div class="hidden md:flex flex-col text-right">
+                    <span id="headerStudentName" class="text-sm font-semibold text-white"></span>
+                    <span id="headerStudentClass" class="text-xs text-emerald-200"></span>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-300 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-wider text-amber-200">90:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Modal Notification (Pengganti alert/confirm) -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modalIconBg" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Konfirmasi</h3>
+            </div>
+            <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <div id="modalActions" class="flex justify-end gap-3"></div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =========================================================
+             VIEW 1: HALAMAN LOGIN / IDENTITAS SISWA
+             ========================================================= -->
+        <section id="loginView" class="max-w-2xl mx-auto my-4 sm:my-8 fade-in">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <!-- Banner Ilustrasi Flat Kartun -->
+                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100 p-6 sm:p-8 border-b border-emerald-100 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2 text-center sm:text-left">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-600/10 text-emerald-700 text-xs font-bold tracking-wide uppercase">
+                            Simulasi & TryOut Resmi
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight">
+                            Asesmen Sumatif Akhir Semester (Ganjil)
+                        </h2>
+                        <p class="text-sm text-slate-600">
+                            Mata Pelajaran: <strong>Bahasa Inggris (Kelas IX)</strong> • Total 55 Soal (45 Pilihan Ganda & 10 Uraian)
+                        </p>
+                    </div>
+                    <!-- Flat Cartoon SVG Illustration -->
+                    <div class="w-36 h-32 shrink-0">
+                        <svg viewBox="0 0 200 170" class="w-full h-full drop-shadow-sm">
+                            <!-- Background blob -->
+                            <circle cx="100" cy="85" r="72" fill="#a7f3d0" opacity="0.6"/>
+                            <!-- Desk -->
+                            <rect x="25" y="130" width="150" height="12" rx="6" fill="#0f766e"/>
+                            <!-- Laptop -->
+                            <rect x="55" y="82" width="90" height="48" rx="6" fill="#334155"/>
+                            <rect x="60" y="87" width="80" height="38" rx="3" fill="#e0f2fe"/>
+                            <path d="M45 130 L155 130 L148 124 L52 124 Z" fill="#64748b"/>
+                            <!-- Screen lines -->
+                            <rect x="68" y="95" width="38" height="5" rx="2.5" fill="#0284c7"/>
+                            <rect x="68" y="104" width="55" height="4" rx="2" fill="#7dd3fc"/>
+                            <rect x="68" y="112" width="45" height="4" rx="2" fill="#7dd3fc"/>
+                            <!-- Books stack -->
+                            <rect x="32" y="116" width="32" height="14" rx="3" fill="#f59e0b"/>
+                            <rect x="35" y="104" width="28" height="12" rx="3" fill="#10b981"/>
+                            <!-- Floating Badge A+ -->
+                            <circle cx="152" cy="52" r="20" fill="#fbbf24"/>
+                            <text x="152" y="58" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="16" fill="#78350f">A+</text>
+                            <!-- Globe icon -->
+                            <circle cx="48" cy="56" r="16" fill="#38bdf8"/>
+                            <path d="M36 56 Q48 44 60 56 Q48 68 36 56" fill="#34d399"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Form Data Peserta -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 space-y-1.5">
+                        <p class="font-bold flex items-center gap-1.5 text-amber-800">
+                            <span>📌</span> Petunjuk Pengerjaan:
+                        </p>
+                        <ul class="list-disc list-inside space-y-1 text-amber-800/90">
+                            <li>Berdoalah dengan khusyuk sebelum memulai mengerjakan soal.</li>
+                            <li>Terdiri dari <strong>45 soal Pilihan Ganda</strong> (Skor 45) dan <strong>10 soal Uraian</strong> (Skor 55).</li>
+                            <li>Waktu pengerjaan standar adalah <strong>90 menit</strong>.</li>
+                            <li>Setelah selesai, hasil nilai otomatis dikoreksi dan dapat <strong>diunduh dalam format PDF</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <form id="startForm" class="space-y-5">
+                        <div>
+                            <label for="studentName" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Nama Lengkap Siswa <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="studentName" required placeholder="Contoh: Ahmad Fauzan Al-Ghifari"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 font-medium bg-slate-50/50 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                Pilih Kelas <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentClass" value="IX Rufaidah" class="peer sr-only" required>
+                                    <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 hover:border-emerald-300 transition text-center">
+                                        <div class="font-bold text-slate-800 peer-checked:text-emerald-800">IX Rufaidah</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Kelas 9A</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentClass" value="IX Zainab" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 hover:border-emerald-300 transition text-center">
+                                        <div class="font-bold text-slate-800 peer-checked:text-emerald-800">IX Zainab</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Kelas 9B</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentClass" value="IX Tirmidzi" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 hover:border-emerald-300 transition text-center">
+                                        <div class="font-bold text-slate-800 peer-checked:text-emerald-800">IX Tirmidzi</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Kelas 9C</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>Mulai Kerjakan TryOut</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: HALAMAN PENGERJAAN KUIS INTERAKTIF
+             ========================================================= -->
+        <section id="quizView" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Kolom Kiri: Area Soal & Teks Bacaan (8 Kolom) -->
+                <div class="lg:col-span-8 space-y-5">
+                    
+                    <!-- Progress Bar Mobile & Desktop -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                                <span id="sectionBadge" class="text-emerald-700">Bagian I: Pilihan Ganda</span>
+                                <span id="progressText">Terjawab: 0 / 55</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button onclick="confirmFinishQuiz()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            Selesai & Nilai
+                        </button>
+                    </div>
+
+                    <!-- Kartu Bacaan / Teks Pendukung (Muncul jika soal merujuk ke Teks 1 - 5) -->
+                    <div id="passageCard" class="hidden bg-white rounded-2xl shadow-sm border-2 border-teal-100 overflow-hidden">
+                        <div class="bg-teal-50/80 px-5 py-3 border-b border-teal-100 flex items-center justify-between">
+                            <span id="passageTitle" class="font-bold text-teal-900 text-sm flex items-center gap-2">
+                                📖 TEKS BACAAN
+                            </span>
+                            <button onclick="togglePassage()" id="togglePassageBtn" class="text-xs font-semibold text-teal-700 hover:text-teal-900 underline">
+                                Sembunyikan Teks
+                            </button>
+                        </div>
+                        <div id="passageBody" class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-gradient-to-br from-white to-teal-50/30">
+                            <!-- Ilustrasi Kartun Flat untuk Teks -->
+                            <div id="passageIllustration" class="md:col-span-4 flex justify-center bg-slate-50 rounded-xl p-3 border border-slate-100"></div>
+                            <!-- Isi Teks -->
+                            <div id="passageContent" class="md:col-span-8 text-sm text-slate-700 leading-relaxed space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Soal Utama -->
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 p-5 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span id="questionNumberBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white font-extrabold text-sm">
+                                    Soal No. 1
+                                </span>
+                                <span id="questionTopicBadge" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200/60">
+                                    Simple Past Tense
+                                </span>
+                            </div>
+                            <button onclick="toggleFlagQuestion()" id="flagBtn" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
+                                <span>🚩</span> <span id="flagBtnText">Tandai Ragu-ragu</span>
+                            </button>
+                        </div>
+
+                        <!-- Kontainer Pertanyaan -->
+                        <div id="questionContainer" class="space-y-5">
+                            <!-- Di-render dinamis oleh JS -->
+                        </div>
+
+                        <!-- Navigasi Prev / Next -->
+                        <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <button id="prevBtn" onclick="navigateQuestion(-1)"
+                                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                <span>Sebelumnya</span>
+                            </button>
+
+                            <span class="text-xs font-semibold text-slate-400 hidden sm:inline">
+                                Gunakan tombol navigasi atau klik nomor soal
+                            </span>
+
+                            <button id="nextBtn" onclick="navigateQuestion(1)"
+                                class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm flex items-center gap-2 transition">
+                                <span id="nextBtnText">Selanjutnya</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Navigasi Nomor Soal (4 Kolom) -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200/80 p-5 sticky top-20">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Navigasi Nomor Soal</span>
+                        <span class="text-xs font-normal text-slate-500">55 Soal</span>
+                    </h3>
+
+                    <!-- Legenda Warna -->
+                    <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-600 mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Sudah Dijawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-slate-800 inline-block"></span> Sedang Dibuka</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum Dijawab</div>
+                    </div>
+
+                    <div class="mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">I. Pilihan Ganda (1 - 45)</div>
+                    <div id="mcGrid" class="grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-5 gap-1.5 mb-4"></div>
+
+                    <div class="mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">II. Uraian / Essay (46 - 55)</div>
+                    <div id="essayGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 mb-5"></div>
+
+                    <button onclick="confirmFinishQuiz()"
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Selesai & Lihat Hasil</span>
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: HALAMAN HASIL & UNDUH PDF
+             ========================================================= -->
+        <section id="resultView" class="hidden fade-in space-y-6">
+            <!-- Action Bar (Tidak ikut tercetak di PDF) -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2 text-sm text-slate-600">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span>Laporan hasil tryout siap diunduh dalam format PDF.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="downloadPDFReport()" id="downloadPdfBtn"
+                        class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 flex items-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Download Laporan PDF</span>
+                    </button>
+                    <button onclick="resetQuiz()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+                        Ulangi TryOut
+                    </button>
+                </div>
+            </div>
+
+            <!-- AREA LAPORAN YANG AKAN DI-EXPORT KE PDF -->
+            <div id="pdfReportContainer" class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 sm:p-10 space-y-8">
+                
+                <!-- Kop Laporan Resmi -->
+                <div class="border-b-2 border-slate-800 pb-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-xl shrink-0">
+                            FH
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 uppercase tracking-wide">
+                                SMP ISLAM TERPADU FITRAH HANNIAH
+                            </h2>
+                            <p class="text-xs sm:text-sm font-semibold text-emerald-700">
+                                LAPORAN HASIL TRYOUT ASESMEN SUMATIF AKHIR SEMESTER (ASAS) GANJIL
+                            </p>
+                            <p class="text-xs text-slate-500">Mata Pelajaran: Bahasa Inggris • Kelas IX • Tahun Ajaran 2026/2027</p>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-500 sm:text-right">
+                        <p id="reportDate" class="font-semibold text-slate-700"></p>
+                        <p id="reportDuration"></p>
+                    </div>
+                </div>
+
+                <!-- Identitas & Ringkasan Nilai -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
+                    <div class="md:col-span-7 space-y-2.5 text-sm">
+                        <div class="grid grid-cols-3">
+                            <span class="text-slate-500 font-medium">Nama Lengkap</span>
+                            <span id="repName" class="col-span-2 font-bold text-slate-900">: -</span>
+                        </div>
+                        <div class="grid grid-cols-3">
+                            <span class="text-slate-500 font-medium">Kelas</span>
+                            <span id="repClass" class="col-span-2 font-bold text-emerald-700">: -</span>
+                        </div>
+                        <div class="grid grid-cols-3">
+                            <span class="text-slate-500 font-medium">Skor Pilihan Ganda</span>
+                            <span id="repMcScore" class="col-span-2 font-semibold text-slate-800">: 0 / 45</span>
+                        </div>
+                        <div class="grid grid-cols-3">
+                            <span class="text-slate-500 font-medium">Skor Uraian (Essay)</span>
+                            <span id="repEssayScore" class="col-span-2 font-semibold text-slate-800">: 0 / 55</span>
+                        </div>
+                        <div class="grid grid-cols-3">
+                            <span class="text-slate-500 font-medium">Predikat / Status</span>
+                            <span id="repPredicate" class="col-span-2 font-bold">: -</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 flex flex-col items-center justify-center bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nilai Akhir Total</span>
+                        <div id="repTotalScore" class="text-5xl font-extrabold text-emerald-600 my-1">0</div>
+                        <span class="text-xs text-slate-500">Skala Maksimal: 100 Poin</span>
+                    </div>
+                </div>
+
+                <!-- Analisis Capaian Indikator / Kisi-Kisi -->
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
+                        <span>📊</span> Analisis Penguasaan Materi (Berdasarkan Kisi-Kisi ASAS)
+                    </h3>
+                    <div id="topicBreakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- Pembahasan Detail Pilihan Ganda (No. 1 - 45) -->
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
+                        <span>📝</span> Rincian Jawaban Pilihan Ganda (No. 1 – 45)
+                    </h3>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold w-12">No</th>
+                                    <th class="py-2.5 px-3 font-bold">Indikator / Pertanyaan Singkat</th>
+                                    <th class="py-2.5 px-3 font-bold w-24 text-center">Jawabanmu</th>
+                                    <th class="py-2.5 px-3 font-bold w-24 text-center">Kunci</th>
+                                    <th class="py-2.5 px-3 font-bold w-20 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mcReviewTable" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pembahasan Detail Uraian (No. 46 - 55) -->
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
+                        <span>✍️</span> Rincian Jawaban & Koreksi Soal Uraian (No. 46 – 55)
+                    </h3>
+                    <div id="essayReviewList" class="space-y-4"></div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto no-print">
+        TryOut ASAS Bahasa Inggris Kelas IX • SMP Islam Terpadu Fitrah Hanniah • Tahun Ajaran 2026/2027
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT DATA & LOGIKA APLIKASI
+         ========================================================= -->
+    <script>
+        // 1. DATA TEKS BACAAN & ILUSTRASI KARTUN FLAT SVG
+        const PASSAGES = {
+            1: {
+                title: "TEKS 1 — Dialogue: A Visit to the Museum (Untuk Soal No. 1 – 6)",
+                svg: `<svg viewBox="0 0 220 170" class="w-full max-w-[190px] h-auto">
+                    <rect width="220" height="170" rx="14" fill="#ecfdf5"/>
+                    <!-- Museum Building -->
+                    <polygon points="110,20 35,58 185,58" fill="#0d9488"/>
+                    <rect x="45" y="58" width="130" height="8" fill="#0f766e"/>
+                    <rect x="52" y="66" width="116" height="68" fill="#ffffff"/>
+                    <!-- Pillars -->
+                    <rect x="62" y="66" width="12" height="68" fill="#cbd5e1"/>
+                    <rect x="92" y="66" width="12" height="68" fill="#cbd5e1"/>
+                    <rect x="116" y="66" width="12" height="68" fill="#cbd5e1"/>
+                    <rect x="146" y="66" width="12" height="68" fill="#cbd5e1"/>
+                    <!-- Door & Steps -->
+                    <rect x="98" y="96" width="24" height="38" rx="12" fill="#f59e0b"/>
+                    <rect x="40" y="134" width="140" height="8" rx="2" fill="#94a3b8"/>
+                    <!-- Islamic Crescent Star Emblem -->
+                    <circle cx="110" cy="43" r="9" fill="#fef08a"/>
+                    <circle cx="113" cy="41" r="7" fill="#0d9488"/>
+                    <!-- Book & Camera Icons -->
+                    <rect x="20" y="112" width="24" height="30" rx="3" fill="#0284c7"/>
+                    <rect x="24" y="116" width="16" height="4" fill="#bae6fd"/>
+                    <rect x="174" y="118" width="28" height="20" rx="4" fill="#334155"/>
+                    <circle cx="188" cy="128" r="6" fill="#38bdf8"/>
+                </svg>`,
+                html: `
+                    <p><strong>Ali:</strong> Good morning, Sir. Did you enjoy your school break?</p>
+                    <p><strong>Mr. Supri:</strong> Yes, I did. I visited a museum of Islamic history in Jombang.</p>
+                    <p><strong>Ali:</strong> What did you see there?</p>
+                    <p><strong>Mr. Supri:</strong> I saw old books, pictures, and documents about great Islamic scholars.</p>
+                    <p><strong>Fahmi:</strong> Did you take any pictures, Sir?</p>
+                    <p><strong>Mr. Supri:</strong> Yes, I did. I took many pictures of the exhibits.</p>
+                    <p><strong>Siti:</strong> Did the museum have a gift shop?</p>
+                    <p><strong>Mr. Supri:</strong> Yes, it did. I bought a history book and some souvenirs for my family.</p>
+                `
+            },
+            2: {
+                title: "TEKS 2 — Dialogue: A Vacation in Bali (Untuk Soal No. 7 – 12)",
+                svg: `<svg viewBox="0 0 220 170" class="w-full max-w-[190px] h-auto">
+                    <rect width="220" height="170" rx="14" fill="#eff6ff"/>
+                    <!-- Rain Cloud -->
+                    <path d="M55 48 Q45 48 45 38 Q45 28 56 28 Q62 18 75 20 Q88 18 92 29 Q102 30 102 39 Q102 48 90 48 Z" fill="#94a3b8"/>
+                    <line x1="60" y1="53" x2="56" y2="63" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="74" y1="53" x2="70" y2="63" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="88" y1="53" x2="84" y2="63" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Mosque Dome -->
+                    <path d="M125 85 Q150 45 175 85 Z" fill="#10b981"/>
+                    <rect x="122" y="85" width="56" height="48" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <path d="M142 133 L142 110 Q150 100 158 110 L158 133 Z" fill="#059669"/>
+                    <!-- Small Hotel -->
+                    <rect x="35" y="80" width="68" height="53" rx="4" fill="#fbbf24"/>
+                    <rect x="44" y="90" width="12" height="12" rx="2" fill="#fef3c7"/>
+                    <rect x="63" y="90" width="12" height="12" rx="2" fill="#fef3c7"/>
+                    <rect x="82" y="90" width="12" height="12" rx="2" fill="#fef3c7"/>
+                    <rect x="61" y="112" width="16" height="21" fill="#78350f"/>
+                    <!-- Ground & Halal Food Bowl -->
+                    <rect x="15" y="133" width="190" height="10" rx="5" fill="#14b8a6"/>
+                </svg>`,
+                html: `
+                    <p><strong>Aisyah:</strong> Assalamu'alaikum, Ali. How was your vacation in Bali?</p>
+                    <p><strong>Ali:</strong> Wa'alaikumussalam. It was wonderful! I stayed at a small hotel near a mosque, so I prayed easily there.</p>
+                    <p><strong>Aisyah:</strong> Did you try the local food?</p>
+                    <p><strong>Ali:</strong> Yes, I did. I ate Balinese food, and there were many halal choices.</p>
+                    <p><strong>Aisyah:</strong> Did you go to the beach?</p>
+                    <p><strong>Ali:</strong> No, I didn't, because it rained all day. But I visited an Islamic center and bought some souvenirs from pop-up stores.</p>
+                `
+            },
+            3: {
+                title: "TEKS 3 — Dialogue: A Trip to West Sumatra (Untuk Soal No. 13 – 18)",
+                svg: `<svg viewBox="0 0 220 170" class="w-full max-w-[190px] h-auto">
+                    <rect width="220" height="170" rx="14" fill="#fefce8"/>
+                    <!-- Mountains -->
+                    <polygon points="20,130 70,65 120,130" fill="#86efac"/>
+                    <polygon points="95,130 150,55 205,130" fill="#4ade80"/>
+                    <!-- Rumah Gadang Roof (Horn-shaped Minang Palace) -->
+                    <path d="M55 92 Q85 108 110 85 Q135 108 165 92 L152 114 L68 114 Z" fill="#dc2626"/>
+                    <rect x="74" y="114" width="72" height="26" fill="#78350f"/>
+                    <rect x="92" y="120" width="10" height="12" fill="#fde047"/>
+                    <rect x="118" y="120" width="10" height="12" fill="#fde047"/>
+                    <!-- Airplane in Sky -->
+                    <path d="M145 32 L175 26 L168 36 L180 40 L165 42 L158 48 L155 40 L142 38 Z" fill="#0284c7"/>
+                    <!-- Ground -->
+                    <rect x="15" y="140" width="190" height="10" rx="5" fill="#16a34a"/>
+                </svg>`,
+                html: `
+                    <p><strong>Fahmi:</strong> Welcome back, Siti. How did you get to West Sumatra?</p>
+                    <p><strong>Siti:</strong> We took a plane from Jakarta. Once we landed, my father rented a minivan.</p>
+                    <p><strong>Fahmi:</strong> Where did you go?</p>
+                    <p><strong>Siti:</strong> First, we visited a replica of a royal palace. We learned about Minang history there. Then, we tried on traditional clothes. Finally, we went to the beach because my brothers wanted to play in the water.</p>
+                    <p><strong>Fahmi:</strong> Did you eat Padang food?</p>
+                    <p><strong>Siti:</strong> Of course, I did! I ate rendang every day.</p>
+                `
+            },
+            4: {
+                title: "TEKS 4 — Recount: A Wali Songo Pilgrimage Trip (Untuk Soal No. 19 – 25)",
+                svg: `<svg viewBox="0 0 220 170" class="w-full max-w-[190px] h-auto">
+                    <rect width="220" height="170" rx="14" fill="#f0fdf4"/>
+                    <!-- Great Mosque of Demak Tiered Roof (Tajug) -->
+                    <polygon points="110,22 72,48 148,48" fill="#15803d"/>
+                    <polygon points="110,38 58,68 162,68" fill="#16a34a"/>
+                    <polygon points="110,56 44,88 176,88" fill="#22c55e"/>
+                    <rect x="56" y="88" width="108" height="44" fill="#ffffff" stroke="#bbf7d0" stroke-width="2"/>
+                    <rect x="98" y="104" width="24" height="28" rx="4" fill="#854d0e"/>
+                    <!-- Tour Bus -->
+                    <rect x="125" y="112" width="78" height="32" rx="6" fill="#f59e0b"/>
+                    <rect x="132" y="117" width="14" height="11" rx="2" fill="#e0f2fe"/>
+                    <rect x="150" y="117" width="14" height="11" rx="2" fill="#e0f2fe"/>
+                    <rect x="168" y="117" width="14" height="11" rx="2" fill="#e0f2fe"/>
+                    <circle cx="142" cy="145" r="7" fill="#1e293b"/>
+                    <circle cx="184" cy="145" r="7" fill="#1e293b"/>
+                </svg>`,
+                html: `
+                    <p>Last holiday, our class joined a pilgrimage trip to the tombs of the Wali Songo in Java. We left Surabaya early in the morning. After we arrived at each site, we recited Surah Al-Fatihah and prayed for the scholars. Then, our guide explained how they spread Islam through gamelan, wayang kulit, and poetry. When we reached Demak, we visited the Great Mosque. Before we went home, we bought some souvenirs. Because the trip was tiring, many students slept on the bus.</p>
+                `
+            },
+            5: {
+                title: "TEKS 5 — Recount: My Holiday in West Sumatra (Untuk Soal No. 26 – 33)",
+                svg: `<svg viewBox="0 0 220 170" class="w-full max-w-[190px] h-auto">
+                    <rect width="220" height="170" rx="14" fill="#e0f2fe"/>
+                    <!-- Sun -->
+                    <circle cx="175" cy="36" r="16" fill="#facc15"/>
+                    <!-- Sea Waves -->
+                    <rect x="15" y="95" width="190" height="32" fill="#0ea5e9"/>
+                    <path d="M15 102 Q35 96 55 102 T95 102 T135 102 T175 102 T205 102" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+                    <!-- Sandy Beach -->
+                    <path d="M15 122 Q110 112 205 122 L205 152 L15 152 Z" fill="#fde047"/>
+                    <!-- Sandcastle -->
+                    <rect x="65" y="106" width="36" height="26" fill="#f59e0b"/>
+                    <rect x="60" y="98" width="12" height="34" fill="#d97706"/>
+                    <rect x="94" y="98" width="12" height="34" fill="#d97706"/>
+                    <polygon points="66,88 60,98 72,98" fill="#ef4444"/>
+                    <polygon points="100,88 94,98 106,98" fill="#ef4444"/>
+                    <!-- Seashell -->
+                    <path d="M145 138 Q155 124 165 138 Z" fill="#fb7185"/>
+                </svg>`,
+                html: `
+                    <p>Last year, my family and I spent five days in West Sumatra. On the first day, we visited a palace museum and learned about Minangkabau history. On the second day, we drove to a green valley. We took many photos there, and we had lunch at a nearby restaurant. Since we all loved the sea, we spent the last day at the beach. We swam, made sandcastles, and collected seashells. In the evening, we were tired but happy.</p>
+                `
+            }
+        };
+
+        // 2. BANK SOAL LENGKAP (55 SOAL SESUAI NASKAH ASAS)
+        const QUESTIONS = [
+            // --- PILIHAN GANDA (1 - 45) ---
+            {
+                id: 1, type: 'mc', passageId: 1, topic: 'Yes/No Questions (Past)',
+                question: 'Ali: "______ you enjoy your school break, Sir?"',
+                options: ['Do', 'Did', 'Does', 'Were'],
+                answer: 'B',
+                explanation: 'Pertanyaan lampau (Simple Past Tense) dengan kata kerja dasar "enjoy" menggunakan auxiliary "Did".'
+            },
+            {
+                id: 2, type: 'mc', passageId: 1, topic: 'Short Answers (Past)',
+                question: 'Fahmi: "Did you take any pictures, Sir?"<br>Mr. Supri: "Yes, ______."',
+                options: ['I do', 'I was', 'he did', 'I did'],
+                answer: 'D',
+                explanation: 'Subjek penanya adalah "you", sehingga Mr. Supri menjawab dengan "Yes, I did."'
+            },
+            {
+                id: 3, type: 'mc', passageId: 1, topic: 'Short Answers (Past)',
+                question: 'Based on Teks 1, what is the correct short answer to the question "Did Mr. Supri buy a history book?"',
+                options: ['Yes, he did.', 'Yes, he does.', 'No, he didn\'t.', 'Yes, he was.'],
+                answer: 'A',
+                explanation: 'Dalam teks disebutkan "I bought a history book...", sehingga jawaban singkatnya adalah "Yes, he did."'
+            },
+            {
+                id: 4, type: 'mc', passageId: 1, topic: 'Wh- Questions (Past)',
+                question: 'Which question is suitable for the answer "He saw old books, pictures, and documents about Islamic scholars"?',
+                options: [
+                    'What did Mr. Supri saw at the museum?',
+                    'What Mr. Supri see at the museum?',
+                    'What did Mr. Supri see at the museum?',
+                    'What does Mr. Supri saw at the museum?'
+                ],
+                answer: 'C',
+                explanation: 'Struktur Wh- question bentuk lampau: Wh-word + did + subject + V1 (see).'
+            },
+            {
+                id: 5, type: 'mc', passageId: 1, topic: 'Yes/No Questions (Past)',
+                question: 'Which sentence is grammatically correct?',
+                options: [
+                    'Did Mr. Supri bought a history book?',
+                    'Did Mr. Supri buy a history book?',
+                    'Does Mr. Supri bought a history book?',
+                    'Did Mr. Supri buys a history book?'
+                ],
+                answer: 'B',
+                explanation: 'Setelah "Did", kata kerja harus kembali ke bentuk dasar (V1: buy).'
+            },
+            {
+                id: 6, type: 'mc', passageId: 1, topic: 'Short Answers (Past)',
+                question: 'Fahmi: "Did you buy a car at the museum, Sir?"<br>Mr. Supri: "No, ______."',
+                options: ['I didn\'t', 'I don\'t', 'I wasn\'t', 'he didn\'t'],
+                answer: 'A',
+                explanation: 'Jawaban negatif singkat untuk pertanyaan "Did you..." adalah "No, I didn\'t."'
+            },
+            {
+                id: 7, type: 'mc', passageId: 2, topic: 'Wh- Questions (Past)',
+                question: '"______ did Ali stay in Bali?" - "At a small hotel near a mosque."',
+                options: ['What', 'Who', 'Where', 'Why'],
+                answer: 'C',
+                explanation: 'Jawaban menunjukkan tempat (At a small hotel...), sehingga kata tanyanya adalah "Where".'
+            },
+            {
+                id: 8, type: 'mc', passageId: 2, topic: 'Short Answers (Past)',
+                question: 'Based on Teks 2, which question has the answer "Yes, he did"?',
+                options: [
+                    'Did Ali go to the beach?',
+                    'Did Ali stay at a big hotel?',
+                    'Did Ali pray in the airport?',
+                    'Did Ali eat Balinese food?'
+                ],
+                answer: 'D',
+                explanation: 'Dalam teks Ali berkata: "Yes, I did. I ate Balinese food..."'
+            },
+            {
+                id: 9, type: 'mc', passageId: 2, topic: 'Wh- Questions (Past)',
+                question: '"______ didn\'t Ali go to the beach?" - "Because it rained all day."',
+                options: ['When', 'Why', 'Who', 'How'],
+                answer: 'B',
+                explanation: 'Jawaban diawali "Because..." (alasan), maka kata tanya yang tepat adalah "Why".'
+            },
+            {
+                id: 10, type: 'mc', passageId: 2, topic: 'Simple Past Verbs',
+                question: 'Ali ______ some souvenirs from pop-up stores.',
+                options: ['bought', 'buy', 'buys', 'buyed'],
+                answer: 'A',
+                explanation: 'Bentuk lampau (V2) tak beraturan dari "buy" adalah "bought".'
+            },
+            {
+                id: 11, type: 'mc', passageId: 2, topic: 'Simple Past Verbs',
+                question: 'Ali ______ Balinese food and found many halal choices.',
+                options: ['eat', 'eaten', 'eated', 'ate'],
+                answer: 'D',
+                explanation: 'Bentuk lampau (V2) dari "eat" adalah "ate".'
+            },
+            {
+                id: 12, type: 'mc', passageId: 2, topic: 'Simple Past Negative',
+                question: 'Ali didn\'t ______ to the beach.',
+                options: ['went', 'goes', 'go', 'going'],
+                answer: 'C',
+                explanation: 'Setelah "didn\'t", kata kerja kembali ke bentuk dasar V1 ("go").'
+            },
+            {
+                id: 13, type: 'mc', passageId: 3, topic: 'Connectors in Storytelling',
+                question: '"______ we landed, my father rented a minivan."',
+                options: ['Once', 'Unless', 'Although', 'Until'],
+                answer: 'A',
+                explanation: '"Once" bermakna "Begitu/Setelah" suatu peristiwa terjadi, sesuai dengan Teks 3.'
+            },
+            {
+                id: 14, type: 'mc', passageId: 3, topic: 'Wh- Questions (Past)',
+                question: 'Which question has the answer "We took a plane from Jakarta"?',
+                options: [
+                    'Why did Siti get to West Sumatra?',
+                    'How did Siti get to West Sumatra?',
+                    'Who did Siti get to West Sumatra?',
+                    'When did Siti get to West Sumatra?'
+                ],
+                answer: 'B',
+                explanation: 'Menanyakan cara/transportasi menuju suatu tempat menggunakan "How".'
+            },
+            {
+                id: 15, type: 'mc', passageId: 3, topic: 'Short Answers (Past)',
+                question: 'Fahmi: "Did you eat Padang food?"<br>Siti: "______"',
+                options: ['Yes, I do.', 'No, I didn\'t.', 'Yes, she did.', 'Yes, I did.'],
+                answer: 'D',
+                explanation: 'Siti menjawab "Of course, I did!" yang setara dengan "Yes, I did."'
+            },
+            {
+                id: 16, type: 'mc', passageId: 3, topic: 'Connectors in Storytelling',
+                question: 'Siti went to the beach ______ her brothers wanted to play in the water.',
+                options: ['unless', 'before', 'because', 'until'],
+                answer: 'C',
+                explanation: 'Menunjukkan hubungan sebab-akibat menggunakan kata hubung "because".'
+            },
+            {
+                id: 17, type: 'mc', passageId: 3, topic: 'Sequence Connectors',
+                question: '"______ we visited a replica of a royal palace. Then, we tried on traditional clothes. ______ we went to the beach."',
+                options: ['Finally – First', 'First – Finally', 'Then – First', 'Finally – Then'],
+                answer: 'B',
+                explanation: 'Urutan kronologis cerita diawali dengan "First" dan diakhiri dengan "Finally".'
+            },
+            {
+                id: 18, type: 'mc', passageId: 3, topic: 'Wh- Questions (Past)',
+                question: 'Which sentence is correct?',
+                options: [
+                    'Where did Siti go after that?',
+                    'Where did Siti went after that?',
+                    'Where Siti did go after that?',
+                    'Where does Siti went after that?'
+                ],
+                answer: 'A',
+                explanation: 'Struktur tepat: Wh-word + did + subject + V1 (go).'
+            },
+            {
+                id: 19, type: 'mc', passageId: 4, topic: 'Connectors in Storytelling',
+                question: '"______ we arrived at each site, we recited Surah Al-Fatihah."',
+                options: ['Unless', 'Because', 'After', 'Although'],
+                answer: 'C',
+                explanation: 'Sesuai Teks 4: "After we arrived at each site..." (Setelah kami tiba).'
+            },
+            {
+                id: 20, type: 'mc', passageId: 4, topic: 'Connectors in Storytelling',
+                question: '"______ we went home, we bought some souvenirs."',
+                options: ['Unless', 'Although', 'Because', 'Before'],
+                answer: 'D',
+                explanation: 'Sesuai Teks 4: "Before we went home, we bought some souvenirs."'
+            },
+            {
+                id: 21, type: 'mc', passageId: 4, topic: 'Connectors in Storytelling',
+                question: 'Many students slept on the bus ______ the trip was tiring.',
+                options: ['because', 'unless', 'until', 'so'],
+                answer: 'A',
+                explanation: 'Alasan siswa tertidur di bus adalah karena perjalanan melelahkan ("because").'
+            },
+            {
+                id: 22, type: 'mc', passageId: 4, topic: 'Connectors in Storytelling',
+                question: 'Which sentence has the same meaning as "After we arrived, we prayed"?',
+                options: [
+                    'We prayed before we arrived.',
+                    'We arrived first, and then we prayed.',
+                    'We prayed while we were leaving.',
+                    'We arrived and never prayed.'
+                ],
+                answer: 'B',
+                explanation: '"After we arrived, we prayed" berarti tiba terlebih dahulu, kemudian berdoa.'
+            },
+            {
+                id: 23, type: 'mc', passageId: 4, topic: 'Simple Past Verbs',
+                question: 'We ______ Surabaya early in the morning.',
+                options: ['leave', 'leaves', 'leaved', 'left'],
+                answer: 'D',
+                explanation: 'Bentuk lampau (V2) dari "leave" adalah "left".'
+            },
+            {
+                id: 24, type: 'mc', passageId: 4, topic: 'Simple Past Verbs',
+                question: 'Our guide ______ how the Wali Songo spread Islam.',
+                options: ['explain', 'explains', 'explained', 'explaining'],
+                answer: 'C',
+                explanation: 'Regular verb bentuk lampau (V2) dari "explain" adalah "explained".'
+            },
+            {
+                id: 25, type: 'mc', passageId: 4, topic: 'Connectors in Storytelling',
+                question: 'Combine the sentences "We reached Demak. We visited the Great Mosque." using "when". The correct sentence is ...',
+                options: [
+                    'When we reached Demak, we visited the Great Mosque.',
+                    'When we reach Demak, we visited the Great Mosque.',
+                    'We when reached Demak, visited the Great Mosque.',
+                    'When we reached Demak, we were visit the Great Mosque.'
+                ],
+                answer: 'A',
+                explanation: 'Kedua klausa menggunakan Simple Past Tense yang konsisten dengan koma pemisah.'
+            },
+            {
+                id: 26, type: 'mc', passageId: 5, topic: 'Simple Past Verbs',
+                question: 'My family ______ five days in West Sumatra.',
+                options: ['spend', 'spent', 'spends', 'spended'],
+                answer: 'B',
+                explanation: 'Bentuk lampau (V2) dari "spend" adalah "spent".'
+            },
+            {
+                id: 27, type: 'mc', passageId: 5, topic: 'Simple Past Verbs',
+                question: 'We ______ many photos in the valley.',
+                options: ['take', 'taken', 'took', 'taked'],
+                answer: 'C',
+                explanation: 'Bentuk lampau (V2) dari "take" adalah "took".'
+            },
+            {
+                id: 28, type: 'mc', passageId: 5, topic: 'Simple Past Verbs',
+                question: 'Which verb pair (V1 – V2) is correct?',
+                options: ['make – maked', 'drive – drived', 'collect – collect', 'swim – swam'],
+                answer: 'D',
+                explanation: 'Pasangan V1-V2 yang benar adalah swim – swam (lainnya seharusnya made, drove, collected).'
+            },
+            {
+                id: 29, type: 'mc', passageId: 5, topic: 'Connectors in Storytelling',
+                question: '"______ we all loved the sea, we spent the last day at the beach."',
+                options: ['Since', 'Unless', 'Until', 'Before'],
+                answer: 'A',
+                explanation: '"Since" di awal kalimat berfungsi menyatakan alasan (karena).'
+            },
+            {
+                id: 30, type: 'mc', passageId: 5, topic: 'Wh- Questions (Past)',
+                question: 'Which question has the answer "At a nearby restaurant"?',
+                options: [
+                    'When did they have lunch?',
+                    'Where did they have lunch?',
+                    'How did they have lunch?',
+                    'Why did they have lunch?'
+                ],
+                answer: 'B',
+                explanation: 'Menanyakan lokasi makan siang menggunakan "Where".'
+            },
+            {
+                id: 31, type: 'mc', passageId: 5, topic: 'Short Answers (Past)',
+                question: 'Based on Teks 5, "Did the family visit the beach on the first day?" The correct answer is ...',
+                options: ['Yes, they did.', 'No, they weren\'t.', 'Yes, it did.', 'No, they didn\'t.'],
+                answer: 'D',
+                explanation: 'Pada hari pertama mereka ke museum istana, bukan pantai. Jadi jawabannya "No, they didn\'t."'
+            },
+            {
+                id: 32, type: 'mc', passageId: 5, topic: 'Simple Past (To Be)',
+                question: 'In the evening, we ______ tired but happy.',
+                options: ['was', 'are', 'were', 'be'],
+                answer: 'C',
+                explanation: 'To be bentuk lampau untuk subjek jamak "we" adalah "were".'
+            },
+            {
+                id: 33, type: 'mc', passageId: 5, topic: 'Connectors in Storytelling',
+                question: 'What is the function of "Since" in the sentence "Since we all loved the sea, we spent the last day at the beach"?',
+                options: ['To show a reason', 'To show a contrast', 'To show an unreal condition', 'To show a place'],
+                answer: 'A',
+                explanation: 'Kata hubung "Since" bermakna "karena" (menunjukkan alasan).'
+            },
+            {
+                id: 34, type: 'mc', passageId: null, topic: 'Yes/No Questions (Past)',
+                question: '______ your parents travel to Aceh last year?',
+                options: ['Do', 'Did', 'Does', 'Were'],
+                answer: 'B',
+                explanation: 'Keterangan waktu "last year" dan kata kerja "travel" membutuhkan auxiliary "Did".'
+            },
+            {
+                id: 35, type: 'mc', passageId: null, topic: 'Wh- Questions (Past)',
+                question: '"Why ______ you go to Aceh?" - "Because I wanted to go on a vacation."',
+                options: ['do', 'does', 'did', 'were'],
+                answer: 'C',
+                explanation: 'Konteks jawaban lampau ("wanted"), sehingga pertanyaan menggunakan "did".'
+            },
+            {
+                id: 36, type: 'mc', passageId: null, topic: 'Yes/No Questions (Past)',
+                question: 'Which sentence is correct?',
+                options: [
+                    'Did she visited the museum yesterday?',
+                    'Does she visited the museum yesterday?',
+                    'Did she visits the museum yesterday?',
+                    'Did she visit the museum yesterday?'
+                ],
+                answer: 'D',
+                explanation: 'Setelah "Did", verb harus bentuk dasar (visit).'
+            },
+            {
+                id: 37, type: 'mc', passageId: null, topic: 'Wh- Questions (Past)',
+                question: 'Arrange the words into a good question: <em>did - get - you - there - how</em>',
+                options: [
+                    'How you did get there?',
+                    'How did you get there?',
+                    'Did how you get there?',
+                    'You did how get there?'
+                ],
+                answer: 'B',
+                explanation: 'Susunan kalimat tanya: Wh-word (How) + did + Subject (you) + V1 (get) + there?'
+            },
+            {
+                id: 38, type: 'mc', passageId: null, topic: 'Yes/No Questions (Past)',
+                question: 'Which question is NOT correct?',
+                options: [
+                    'Did they went to Bali last month?',
+                    'Did he buy a book?',
+                    'Did she eat rendang?',
+                    'Did you see the palace?'
+                ],
+                answer: 'A',
+                explanation: '"Did they went..." salah karena setelah "Did" harus memakai V1 ("go"), bukan V2 ("went").'
+            },
+            {
+                id: 39, type: 'mc', passageId: null, topic: 'Short Answers (Past)',
+                question: '"Did Fahmi and Siti visit the beach?" (Yes) → "Yes, ______."',
+                options: ['he did', 'they do', 'they did', 'we were'],
+                answer: 'C',
+                explanation: 'Fahmi and Siti (jamak) diganti dengan kata ganti "they", sehingga menjadi "Yes, they did."'
+            },
+            {
+                id: 40, type: 'mc', passageId: null, topic: 'Simple Past Negative',
+                question: 'He ______ buy any souvenirs yesterday.',
+                options: ['don\'t', 'doesn\'t', 'wasn\'t', 'didn\'t'],
+                answer: 'D',
+                explanation: 'Kalimat negatif lampau (yesterday) dengan kata kerja "buy" memakai "didn\'t".'
+            },
+            {
+                id: 41, type: 'mc', passageId: null, topic: 'Connectors in Storytelling',
+                question: 'Combine the sentences "I finished my homework. I watched TV." using "after". The correct sentence is ...',
+                options: [
+                    'After I finished my homework, I watched TV.',
+                    'After I watched TV, I finished my homework.',
+                    'After I finish my homework, I watched TV.',
+                    'I finished my homework after, I watched TV.'
+                ],
+                answer: 'A',
+                explanation: 'Kejadian pertama adalah menyelesaikan PR ("After I finished my homework"), diikuti menonton TV.'
+            },
+            {
+                id: 42, type: 'mc', passageId: null, topic: 'Connectors in Storytelling',
+                question: 'We stayed in the hotel ______ the rain stopped.',
+                options: ['unless', 'until', 'although', 'because'],
+                answer: 'B',
+                explanation: '"until" bermakna "sampai/hingga" hujan berhenti.'
+            },
+            {
+                id: 43, type: 'mc', passageId: null, topic: 'Connectors in Storytelling',
+                question: 'My sister was reading a book ______ my father was driving the car.',
+                options: ['unless', 'although', 'or', 'while'],
+                answer: 'D',
+                explanation: '"while" digunakan untuk dua aktivitas yang berlangsung bersamaan di waktu lampau.'
+            },
+            {
+                id: 44, type: 'mc', passageId: null, topic: 'Connectors in Storytelling',
+                question: '"______ the museum opened, we rushed inside."',
+                options: ['Unless', 'Although', 'As soon as', 'Until'],
+                answer: 'C',
+                explanation: '"As soon as" bermakna "Segera setelah" museum dibuka.'
+            },
+            {
+                id: 45, type: 'mc', passageId: null, topic: 'Sequence Connectors',
+                question: 'Arrange the sentences into a good story.<br>(1) Then, we took a taxi.<br>(2) First, we arrived at the airport.<br>(3) Finally, we reached the hotel.',
+                options: ['2 - 1 - 3', '1 - 2 - 3', '3 - 2 - 1', '2 - 3 - 1'],
+                answer: 'A',
+                explanation: 'Urutan kronologis: First (2) → Then (1) → Finally (3).'
+            },
+
+            // --- URAIAN / ESSAY (46 - 55, TOTAL SKOR = 55) ---
+            {
+                id: 46, type: 'essay_multi', maxScore: 5, passageId: null, topic: 'Yes/No Questions (Past)',
+                instruction: 'Change the sentences below into <strong>Yes/No questions</strong> in the past tense! (Skor 5)',
+                items: [
+                    { label: 'a. Mr. Supri visited the museum.', expected: ['Did Mr. Supri visit the museum?', 'Did Mr Supri visit the museum?'], displayKey: 'Did Mr. Supri visit the museum?' },
+                    { label: 'b. The students took many pictures.', expected: ['Did the students take many pictures?'], displayKey: 'Did the students take many pictures?' },
+                    { label: 'c. Siti ate rendang baluik.', expected: ['Did Siti eat rendang baluik?'], displayKey: 'Did Siti eat rendang baluik?' },
+                    { label: 'd. The tour guide showed the artifacts.', expected: ['Did the tour guide show the artifacts?'], displayKey: 'Did the tour guide show the artifacts?' },
+                    { label: 'e. Ali stayed at a hotel near the mosque.', expected: ['Did Ali stay at a hotel near the mosque?'], displayKey: 'Did Ali stay at a hotel near the mosque?' }
+                ]
+            },
+            {
+                id: 47, type: 'essay_multi', maxScore: 6, passageId: null, topic: 'Wh- Questions (Past)',
+                instruction: 'Write <strong>Wh- questions</strong> for the <u>underlined</u> parts! (Skor 6)',
+                items: [
+                    { label: 'a. Mr. Supri saw <u>old books and documents</u> at the museum.', expected: ['What did Mr. Supri see at the museum?', 'What did Mr Supri see at the museum?'], displayKey: 'What did Mr. Supri see at the museum?' },
+                    { label: 'b. Siti went to West Sumatra <u>with her family</u>.', expected: ['Who did Siti go to West Sumatra with?', 'Who did Siti go with?', 'With whom did Siti go to West Sumatra?'], displayKey: 'Who did Siti go to West Sumatra with?' },
+                    { label: 'c. They went to the museum <u>by car</u>.', expected: ['How did they go to the museum?'], displayKey: 'How did they go to the museum?' },
+                    { label: 'd. Fahmi visited the beach <u>yesterday</u>.', expected: ['When did Fahmi visit the beach?'], displayKey: 'When did Fahmi visit the beach?' },
+                    { label: 'e. The students went to Aceh <u>because they wanted to learn Islamic history</u>.', expected: ['Why did the students go to Aceh?'], displayKey: 'Why did the students go to Aceh?' },
+                    { label: 'f. Aisyah bought souvenirs <u>in a pop-up store</u>.', expected: ['Where did Aisyah buy souvenirs?'], displayKey: 'Where did Aisyah buy souvenirs?' }
+                ]
+            },
+            {
+                id: 48, type: 'essay_multi', maxScore: 5, passageId: null, topic: 'Simple Past Negative',
+                instruction: 'Change the sentences below into <strong>negative sentences</strong>! (Skor 5)',
+                items: [
+                    { label: 'a. He bought a history book.', expected: ["He didn't buy a history book.", "He did not buy a history book."], displayKey: "He didn't buy a history book." },
+                    { label: 'b. We visited a palace.', expected: ["We didn't visit a palace.", "We did not visit a palace."], displayKey: "We didn't visit a palace." },
+                    { label: 'c. They ate Balinese food.', expected: ["They didn't eat Balinese food.", "They did not eat Balinese food."], displayKey: "They didn't eat Balinese food." },
+                    { label: 'd. My father rented a minivan.', expected: ["My father didn't rent a minivan.", "My father did not rent a minivan."], displayKey: "My father didn't rent a minivan." },
+                    { label: 'e. The museum closed early.', expected: ["The museum didn't close early.", "The museum did not close early."], displayKey: "The museum didn't close early." }
+                ]
+            },
+            {
+                id: 49, type: 'essay_multi', maxScore: 5, passageId: null, topic: 'Simple Past Verbs',
+                instruction: 'Complete the paragraph with the correct <strong>past form</strong> of the verbs in brackets! (Skor 5)<br><div class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 leading-relaxed">Last holiday, my family <strong>(1) ______ (go)</strong> to Yogyakarta. We <strong>(2) ______ (visit)</strong> the Sultan\'s palace and learned about Javanese culture. After that, we <strong>(3) ______ (buy)</strong> some batik at a traditional market. Then, we <strong>(4) ______ (eat)</strong> gudeg for dinner. We <strong>(5) ______ (be)</strong> very happy.</div>',
+                items: [
+                    { label: '(1) go →', expected: ['went'], displayKey: 'went' },
+                    { label: '(2) visit →', expected: ['visited'], displayKey: 'visited' },
+                    { label: '(3) buy →', expected: ['bought'], displayKey: 'bought' },
+                    { label: '(4) eat →', expected: ['ate'], displayKey: 'ate' },
+                    { label: '(5) be →', expected: ['were'], displayKey: 'were' }
+                ]
+            },
+            {
+                id: 50, type: 'essay_multi', maxScore: 6, passageId: null, topic: 'Connectors in Storytelling',
+                instruction: 'Combine each pair of sentences using the <strong>connector in brackets</strong>! (Skor 6)',
+                items: [
+                    { label: 'a. We landed at the airport. We took a taxi to the hotel. <strong>(once)</strong>', expected: ['Once we landed at the airport, we took a taxi to the hotel.', 'We took a taxi to the hotel once we landed at the airport.'], displayKey: 'Once we landed at the airport, we took a taxi to the hotel.' },
+                    { label: 'b. I finished my prayer. I left the mosque. <strong>(after)</strong>', expected: ['After I finished my prayer, I left the mosque.', 'I left the mosque after I finished my prayer.'], displayKey: 'After I finished my prayer, I left the mosque.' },
+                    { label: 'c. We bought souvenirs. We went home. <strong>(before)</strong>', expected: ['We bought souvenirs before we went home.', 'Before we went home, we bought souvenirs.'], displayKey: 'We bought souvenirs before we went home.' },
+                    { label: 'd. It rained heavily. We stayed at the hotel. <strong>(because)</strong>', expected: ['Because it rained heavily, we stayed at the hotel.', 'We stayed at the hotel because it rained heavily.'], displayKey: 'Because it rained heavily, we stayed at the hotel.' },
+                    { label: 'e. The guide explained the history. The students listened carefully. <strong>(while)</strong>', expected: ['While the guide explained the history, the students listened carefully.', 'The students listened carefully while the guide explained the history.'], displayKey: 'While the guide explained the history, the students listened carefully.' },
+                    { label: 'f. We reached the top of the hill. We took many photos. <strong>(as soon as)</strong>', expected: ['As soon as we reached the top of the hill, we took many photos.', 'We took many photos as soon as we reached the top of the hill.'], displayKey: 'As soon as we reached the top of the hill, we took many photos.' }
+                ]
+            },
+            {
+                id: 51, type: 'essay_free', maxScore: 6, passageId: null, topic: 'Sequence Connectors',
+                instruction: 'The sentences below are jumbled. Arrange them into a good story, then rewrite the story using suitable connectors (<strong>First, Then, After that, Finally</strong>)! (Skor 6)<br><ul class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 space-y-1"><li>a. We had lunch at a local restaurant.</li><li>b. We arrived at the tomb complex.</li><li>c. We prayed and recited Surah Al-Fatihah.</li><li>d. We left Surabaya early in the morning.</li><li>e. We bought some souvenirs before going home.</li></ul>',
+                placeholder: 'Tuliskan urutan (misal: d - b - c - a - e) dan paragraf lengkap dengan connector First, Then, After that, Finally...',
+                displayKey: 'Urutan: d – b – c – a – e. Contoh: First, we left Surabaya early in the morning. Then, we arrived at the tomb complex. After that, we prayed and recited Surah Al-Fatihah. We had lunch at a local restaurant. Finally, we bought some souvenirs before going home.',
+                evalRule: 'order_connectors'
+            },
+            {
+                id: 52, type: 'essay_multi', maxScore: 5, passageId: null, topic: 'Simple Past Verbs',
+                instruction: 'Find the mistake in each sentence, then <strong>rewrite it correctly</strong>! (Skor 5)',
+                items: [
+                    { label: 'a. Did she visited the museum yesterday?', expected: ['Did she visit the museum yesterday?'], displayKey: 'Did she visit the museum yesterday?' },
+                    { label: 'b. Where did you went last holiday?', expected: ['Where did you go last holiday?'], displayKey: 'Where did you go last holiday?' },
+                    { label: 'c. He didn\'t bought any souvenirs.', expected: ["He didn't buy any souvenirs.", "He did not buy any souvenirs."], displayKey: "He didn't buy any souvenirs." },
+                    { label: 'd. What did they saw in the palace?', expected: ['What did they see in the palace?'], displayKey: 'What did they see in the palace?' },
+                    { label: 'e. We were went to the beach last week.', expected: ['We went to the beach last week.'], displayKey: 'We went to the beach last week.' }
+                ]
+            },
+            {
+                id: 53, type: 'essay_multi', maxScore: 4, passageId: 1, topic: 'Short Answers (Past)',
+                instruction: 'Answer the questions based on <strong>Teks 1</strong>! (Skor 4)',
+                items: [
+                    { label: 'a. Did Mr. Supri visit a museum in Jombang?', expected: ['Yes, he did.', 'Yes, he did. He visited a museum of Islamic history in Jombang.'], displayKey: 'Yes, he did.' },
+                    { label: 'b. What did he see there?', expected: ['He saw old books, pictures, and documents about Islamic scholars.', 'He saw old books, pictures, and documents about great Islamic scholars.', 'Old books, pictures, and documents about Islamic scholars.'], displayKey: 'He saw old books, pictures, and documents about Islamic scholars.' },
+                    { label: 'c. Did the museum have a gift shop?', expected: ['Yes, it did.', 'Yes, it did. The museum had a gift shop.'], displayKey: 'Yes, it did.' },
+                    { label: 'd. What did he buy for his family?', expected: ['He bought a history book and some souvenirs.', 'He bought a history book and some souvenirs for his family.', 'A history book and some souvenirs.'], displayKey: 'He bought a history book and some souvenirs.' }
+                ]
+            },
+            {
+                id: 54, type: 'essay_multi', maxScore: 6, passageId: null, topic: 'Wh- Questions (Past)',
+                instruction: 'Complete the dialogue with the correct questions. Use the cues in brackets! (Skor 6)',
+                items: [
+                    { label: 'A: (1) ______________________? <em>(where / you / go)</em> → B: I went to Malang.', expected: ['Where did you go?', 'Where did you go'], displayKey: 'Where did you go?' },
+                    { label: 'A: (2) ______________________? <em>(how / you / get there)</em> → B: We took a train.', expected: ['How did you get there?', 'How did you get there'], displayKey: 'How did you get there?' },
+                    { label: 'A: (3) ______________________? <em>(you / try / local food)</em> → B: Yes, I did.', expected: ['Did you try local food?', 'Did you try local food'], displayKey: 'Did you try local food?' },
+                    { label: 'A: (4) ______________________? <em>(what / you / eat)</em> → B: I ate bakso.', expected: ['What did you eat?', 'What did you eat'], displayKey: 'What did you eat?' },
+                    { label: 'A: (5) ______________________? <em>(you / visit / a museum)</em> → B: No, I didn\'t.', expected: ['Did you visit a museum?', 'Did you visit a museum'], displayKey: 'Did you visit a museum?' },
+                    { label: 'A: (6) ______________________? <em>(why / you / like / that place)</em> → B: Because the view was beautiful.', expected: ['Why did you like that place?', 'Why did you like that place'], displayKey: 'Why did you like that place?' }
+                ]
+            },
+            {
+                id: 55, type: 'essay_free', maxScore: 7, passageId: null, topic: 'Connectors in Storytelling',
+                instruction: 'Write a short paragraph (<strong>5–6 sentences</strong>) about your last holiday! Use the <strong>simple past tense</strong> and <strong>at least three connectors</strong> (e.g. <em>once, after, before, because, since, when, finally, first, then</em>). (Skor 7)',
+                placeholder: 'Contoh: Last holiday, my family and I went to Bandung. We left home early in the morning because...',
+                displayKey: 'Contoh: Last holiday, my family and I went to Bandung. We left home early in the morning because the road was usually busy. Once we arrived, we checked in at a small hotel. After that, we visited a museum and took many photos. Before we went home, we bought some souvenirs. Finally, we got home late at night, and we were very tired but happy.',
+                evalRule: 'paragraph_past_connectors'
+            }
+        ];
+
+        // 3. STATE APLIKASI
+        let state = {
+            studentName: '',
+            studentClass: '',
+            currentIndex: 0,
+            answers: {},      // { 1: 'B', ..., 46: ['ans a', 'ans b', ...], 51: 'text' }
+            flagged: {},      // { 1: true, ... }
+            timeRemaining: 90 * 60, // 90 menit dalam detik
+            timerInterval: null,
+            startTime: null,
+            endTime: null,
+            passageVisible: true
+        };
+
+        // 4. INISIALISASI & EVENT LISTENERS
+        document.getElementById('startForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('studentName').value.trim();
+            const classInput = document.querySelector('input[name="studentClass"]:checked');
+
+            if (!nameInput || !classInput) {
+                showModal('Data Belum Lengkap', 'Silakan isi Nama Lengkap dan pilih Kelas (IX Rufaidah, IX Zainab, atau IX Tirmidzi) terlebih dahulu.');
+                return;
+            }
+
+            state.studentName = nameInput;
+            state.studentClass = classInput.value;
+            state.startTime = new Date();
+
+            // Update Header
+            document.getElementById('headerStudentName').textContent = state.studentName;
+            document.getElementById('headerStudentClass').textContent = `Kelas: ${state.studentClass}`;
+            document.getElementById('quizHeaderInfo').classList.remove('hidden');
+            document.getElementById('quizHeaderInfo').classList.add('flex');
+
+            // Switch Views
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('quizView').classList.remove('hidden');
+
+            buildNavGrids();
+            renderQuestion(0);
+            startTimer();
+        });
+
+        // 5. TIMER UJIAN
+        function startTimer() {
+            updateTimerUI();
+            state.timerInterval = setInterval(() => {
+                state.timeRemaining--;
+                updateTimerUI();
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = state.timeRemaining % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const timerEl = document.getElementById('timerDisplay');
+            timerEl.textContent = formatted;
+            if (state.timeRemaining < 300) {
+                timerEl.classList.remove('text-amber-200');
+                timerEl.classList.add('text-rose-300');
+            }
+        }
+
+        // 6. NAVIGASI GRID NOMOR SOAL
+        function buildNavGrids() {
+            const mcGrid = document.getElementById('mcGrid');
+            const essayGrid = document.getElementById('essayGrid');
+            mcGrid.innerHTML = '';
+            essayGrid.innerHTML = '';
+
+            QUESTIONS.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `nav-btn-${idx}`;
+                btn.textContent = q.id;
+                btn.onclick = () => renderQuestion(idx);
+                btn.className = 'h-9 rounded-lg font-bold text-xs transition flex items-center justify-center border';
+                
+                if (q.type === 'mc') {
+                    mcGrid.appendChild(btn);
+                } else {
+                    essayGrid.appendChild(btn);
+                }
+            });
+            updateNavStyles();
+        }
+
+        function isQuestionAnswered(q) {
+            const ans = state.answers[q.id];
+            if (!ans) return false;
+            if (q.type === 'mc') return ans !== '';
+            if (q.type === 'essay_free') return ans.trim().length > 0;
+            if (q.type === 'essay_multi') {
+                return Array.isArray(ans) && ans.some(item => item && item.trim().length > 0);
+            }
+            return false;
+        }
+
+        function updateNavStyles() {
+            let answeredCount = 0;
+            QUESTIONS.forEach((q, idx) => {
+                const btn = document.getElementById(`nav-btn-${idx}`);
+                if (!btn) return;
+
+                const answered = isQuestionAnswered(q);
+                if (answered) answeredCount++;
+
+                const isCurrent = idx === state.currentIndex;
+                const isFlagged = !!state.flagged[q.id];
+
+                btn.className = 'h-9 rounded-lg font-bold text-xs transition flex items-center justify-center ';
+
+                if (isFlagged) {
+                    btn.className += 'bg-amber-400 text-slate-900 border border-amber-500 ';
+                } else if (answered) {
+                    btn.className += 'bg-emerald-600 text-white border border-emerald-700 ';
+                } else {
+                    btn.className += 'bg-slate-50 text-slate-700 border border-slate-300 hover:bg-slate-100 ';
+                }
+
+                if (isCurrent) {
+                    btn.className += 'ring-2 ring-offset-1 ring-slate-900 scale-105 z-10 ';
+                }
+            });
+
+            document.getElementById('progressText').textContent = `Terjawab: ${answeredCount} / 55`;
+            document.getElementById('progressBar').style.width = `${Math.round((answeredCount / 55) * 100)}%`;
+        }
+
+        // 7. RENDER SOAL AKTIF
+        function renderQuestion(index) {
+            state.currentIndex = index;
+            const q = QUESTIONS[index];
+
+            // Update Badges
+            document.getElementById('sectionBadge').textContent = q.type === 'mc'
+                ? 'Bagian I: Pilihan Ganda (Skor 1/soal)'
+                : `Bagian II: Uraian / Essay (Skor Maks. ${q.maxScore})`;
+            document.getElementById('questionNumberBadge').textContent = `Soal No. ${q.id}`;
+            document.getElementById('questionTopicBadge').textContent = q.topic;
+
+            // Update Flag Button
+            const flagBtnText = document.getElementById('flagBtnText');
+            const flagBtn = document.getElementById('flagBtn');
+            if (state.flagged[q.id]) {
+                flagBtnText.textContent = 'Ditandai Ragu';
+                flagBtn.classList.add('bg-amber-300', 'border-amber-500');
+            } else {
+                flagBtnText.textContent = 'Tandai Ragu-ragu';
+                flagBtn.classList.remove('bg-amber-300', 'border-amber-500');
+            }
+
+            // Tampilkan / Sembunyikan Teks Bacaan Pendukung
+            const passageCard = document.getElementById('passageCard');
+            if (q.passageId && PASSAGES[q.passageId]) {
+                const p = PASSAGES[q.passageId];
+                passageCard.classList.remove('hidden');
+                document.getElementById('passageTitle').innerHTML = `📖 ${p.title}`;
+                document.getElementById('passageIllustration').innerHTML = p.svg;
+                document.getElementById('passageContent').innerHTML = p.html;
+            } else {
+                passageCard.classList.add('hidden');
+            }
+
+            // Render Konten Pertanyaan sesuai Tipe
+            const container = document.getElementById('questionContainer');
+            container.innerHTML = '';
+
+            if (q.type === 'mc') {
+                const qText = document.createElement('div');
+                qText.className = 'text-base sm:text-lg font-semibold text-slate-800 leading-relaxed';
+                qText.innerHTML = q.question;
+                container.appendChild(qText);
+
+                const optionsWrapper = document.createElement('div');
+                optionsWrapper.className = 'space-y-3 pt-2';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                q.options.forEach((optText, optIdx) => {
+                    const letter = letters[optIdx];
+                    const isSelected = state.answers[q.id] === letter;
+
+                    const optBtn = document.createElement('button');
+                    optBtn.type = 'button';
+                    optBtn.onclick = () => selectMcOption(q.id, letter);
+                    optBtn.className = `w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${
+                        isSelected
+                            ? 'border-emerald-600 bg-emerald-50/90 text-emerald-950 shadow-sm'
+                            : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50 text-slate-700'
+                    }`;
+
+                    optBtn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                            isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }">${letter}</span>
+                        <span class="font-medium text-sm sm:text-base">${optText}</span>
+                    `;
+                    optionsWrapper.appendChild(optBtn);
+                });
+                container.appendChild(optionsWrapper);
+
+            } else if (q.type === 'essay_multi') {
+                const instDiv = document.createElement('div');
+                instDiv.className = 'text-sm sm:text-base text-slate-800 leading-relaxed';
+                instDiv.innerHTML = q.instruction;
+                container.appendChild(instDiv);
+
+                if (!Array.isArray(state.answers[q.id])) {
+                    state.answers[q.id] = new Array(q.items.length).fill('');
+                }
+
+                const listDiv = document.createElement('div');
+                listDiv.className = 'space-y-4 pt-2';
+
+                q.items.forEach((item, subIdx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 space-y-2';
+                    
+                    const lbl = document.createElement('label');
+                    lbl.className = 'block text-sm font-semibold text-slate-800';
+                    lbl.innerHTML = item.label;
+
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.value = state.answers[q.id][subIdx] || '';
+                    inp.placeholder = 'Ketik jawaban Bahasa Inggris di sini...';
+                    inp.className = 'w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium text-slate-800';
+                    inp.oninput = (e) => {
+                        state.answers[q.id][subIdx] = e.target.value;
+                        updateNavStyles();
+                    };
+
+                    row.appendChild(lbl);
+                    row.appendChild(inp);
+                    listDiv.appendChild(row);
+                });
+                container.appendChild(listDiv);
+
+            } else if (q.type === 'essay_free') {
+                const instDiv = document.createElement('div');
+                instDiv.className = 'text-sm sm:text-base text-slate-800 leading-relaxed';
+                instDiv.innerHTML = q.instruction;
+                container.appendChild(instDiv);
+
+                const textarea = document.createElement('textarea');
+                textarea.rows = 5;
+                textarea.value = state.answers[q.id] || '';
+                textarea.placeholder = q.placeholder;
+                textarea.className = 'w-full p-4 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm sm:text-base font-medium text-slate-800 leading-relaxed';
+                textarea.oninput = (e) => {
+                    state.answers[q.id] = e.target.value;
+                    updateNavStyles();
+                };
+                container.appendChild(textarea);
+            }
+
+            // Update Prev/Next Buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (index === QUESTIONS.length - 1) {
+                nextBtnText.textContent = 'Selesai Ujian';
+            } else {
+                nextBtnText.textContent = 'Selanjutnya';
+            }
+
+            updateNavStyles();
+        }
+
+        function selectMcOption(qId, letter) {
+            state.answers[qId] = letter;
+            renderQuestion(state.currentIndex);
+        }
+
+        function navigateQuestion(step) {
+            const target = state.currentIndex + step;
+            if (target >= 0 && target < QUESTIONS.length) {
+                renderQuestion(target);
+            } else if (target >= QUESTIONS.length) {
+                confirmFinishQuiz();
+            }
+        }
+
+        function toggleFlagQuestion() {
+            const qId = QUESTIONS[state.currentIndex].id;
+            state.flagged[qId] = !state.flagged[qId];
+            renderQuestion(state.currentIndex);
+        }
+
+        function togglePassage() {
+            const body = document.getElementById('passageBody');
+            const btn = document.getElementById('togglePassageBtn');
+            state.passageVisible = !state.passageVisible;
+            if (state.passageVisible) {
+                body.classList.remove('hidden');
+                btn.textContent = 'Sembunyikan Teks';
+            } else {
+                body.classList.add('hidden');
+                btn.textContent = 'Tampilkan Teks';
+            }
+        }
+
+        // 8. MODAL KONFIRMASI SELESAI
+        function showModal(title, message, buttons = null) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').innerHTML = message;
+            const actionsDiv = document.getElementById('modalActions');
+            actionsDiv.innerHTML = '';
+
+            if (!buttons) {
+                const okBtn = document.createElement('button');
+                okBtn.textContent = 'Mengerti';
+                okBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700';
+                okBtn.onclick = closeModal;
+                actionsDiv.appendChild(okBtn);
+            } else {
+                buttons.forEach(b => {
+                    const btn = document.createElement('button');
+                    btn.textContent = b.label;
+                    btn.className = b.className;
+                    btn.onclick = () => {
+                        closeModal();
+                        if (b.onClick) b.onClick();
+                    };
+                    actionsDiv.appendChild(btn);
+                });
+            }
+
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmFinishQuiz() {
+            let unanswered = 0;
+            QUESTIONS.forEach(q => {
+                if (!isQuestionAnswered(q)) unanswered++;
+            });
+
+            const msg = unanswered > 0
+                ? `Masih ada <strong>${unanswered} soal</strong> yang belum terjawab. Apakah kamu yakin ingin menyelesaikan TryOut dan melihat hasil nilaimu sekarang?`
+                : `Semua <strong>55 soal</strong> sudah terjawab! Apakah kamu yakin ingin mengumpulkan jawaban dan melihat laporan hasil sekarang?`;
+
+            showModal('Kumpulkan Jawaban TryOut?', msg, [
+                {
+                    label: 'Kembali Cek Soal',
+                    className: 'px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50'
+                },
+                {
+                    label: 'Ya, Selesai & Nilai',
+                    className: 'px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-sm',
+                    onClick: finishQuiz
+                }
+            ]);
+        }
+
+        // 9. SISTEM PENILAIAN OTOMATIS (PILIHAN GANDA + URAIAN)
+        function normalizeSentence(str) {
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                .replace(/’/g, "'")
+                .replace(/did not/g, "didn't")
+                .replace(/mr\./g, "mr")
+                .replace(/[.,!?;:"()]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function evaluateQuiz() {
+            let mcScore = 0;
+            let essayScore = 0;
+            const topicStats = {}; // { topic: { earned: 0, max: 0 } }
+            const mcDetails = [];
+            const essayDetails = [];
+
+            QUESTIONS.forEach(q => {
+                if (!topicStats[q.topic]) {
+                    topicStats[q.topic] = { earned: 0, max: 0 };
+                }
+
+                if (q.type === 'mc') {
+                    topicStats[q.topic].max += 1;
+                    const userAns = state.answers[q.id] || '-';
+                    const isCorrect = userAns === q.answer;
+                    if (isCorrect) {
+                        mcScore += 1;
+                        topicStats[q.topic].earned += 1;
+                    }
+                    mcDetails.push({
+                        id: q.id,
+                        question: q.question.replace(/<[^>]*>?/gm, ' '),
+                        userAns,
+                        correctAns: q.answer,
+                        isCorrect
+                    });
+
+                } else if (q.type === 'essay_multi') {
+                    topicStats[q.topic].max += q.maxScore;
+                    const userArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+                    let qEarned = 0;
+                    const subResults = q.items.map((item, idx) => {
+                        const uVal = (userArr[idx] || '').trim();
+                        const normUser = normalizeSentence(uVal);
+                        const matched = item.expected.some(exp => normalizeSentence(exp) === normUser);
+                        if (matched) qEarned += 1;
+                        return {
+                            label: item.label,
+                            userVal: uVal || '(Kosong)',
+                            keyVal: item.displayKey,
+                            isCorrect: matched
+                        };
+                    });
+                    essayScore += qEarned;
+                    topicStats[q.topic].earned += qEarned;
+
+                    essayDetails.push({
+                        id: q.id,
+                        type: 'multi',
+                        instruction: q.instruction,
+                        earned: qEarned,
+                        max: q.maxScore,
+                        subResults
+                    });
+
+                } else if (q.type === 'essay_free') {
+                    topicStats[q.topic].max += q.maxScore;
+                    const rawText = (state.answers[q.id] || '').trim();
+                    const lowerText = rawText.toLowerCase();
+                    let qEarned = 0;
+
+                    if (q.evalRule === 'order_connectors') {
+                        // Skor 2 jika urutan d-b-c-a-e atau alur peristiwa benar, skor 4 untuk penggunaan connectors
+                        const hasOrder = /d\s*[-–>,]\s*b\s*[-–>,]\s*c\s*[-–>,]\s*a\s*[-–>,]\s*e/.test(lowerText) ||
+                            (lowerText.indexOf('surabaya') < lowerText.indexOf('arrived') &&
+                             lowerText.indexOf('arrived') < lowerText.indexOf('prayed') &&
+                             lowerText.indexOf('prayed') < lowerText.indexOf('lunch') &&
+                             lowerText.indexOf('lunch') < lowerText.indexOf('souvenirs'));
+                        if (hasOrder && rawText.length > 15) qEarned += 2;
+
+                        const connectors = ['first', 'then', 'after that', 'finally', 'before'];
+                        let connCount = 0;
+                        connectors.forEach(c => {
+                            if (lowerText.includes(c)) connCount++;
+                        });
+                        qEarned += Math.min(4, connCount);
+
+                    } else if (q.evalRule === 'paragraph_past_connectors') {
+                        // Skor berdasarkan jumlah kalimat (5-6), past verbs, dan >= 3 connectors
+                        const sentences = rawText.split(/[.!?]+/).filter(s => s.trim().length > 4);
+                        if (sentences.length >= 5) qEarned += 2;
+                        else if (sentences.length >= 3) qEarned += 1;
+
+                        const pastMarkers = ['went', 'visited', 'stayed', 'ate', 'bought', 'saw', 'took', 'left', 'arrived', 'was', 'were', 'played', 'swam', 'enjoyed', 'traveled', 'walked', 'watched', 'had'];
+                        const hasPast = pastMarkers.some(v => new RegExp(`\\b${v}\\b`).test(lowerText));
+                        if (hasPast) qEarned += 3;
+
+                        const connList = ['once', 'after', 'before', 'because', 'since', 'when', 'while', 'until', 'as soon as', 'first', 'then', 'finally'];
+                        let foundConns = 0;
+                        connList.forEach(c => {
+                            if (new RegExp(`\\b${c}\\b`).test(lowerText)) foundConns++;
+                        });
+                        if (foundConns >= 3) qEarned += 2;
+                        else if (foundConns >= 1) qEarned += 1;
+                    }
+
+                    qEarned = Math.min(q.maxScore, qEarned);
+                    essayScore += qEarned;
+                    topicStats[q.topic].earned += qEarned;
+
+                    essayDetails.push({
+                        id: q.id,
+                        type: 'free',
+                        instruction: q.instruction,
+                        earned: qEarned,
+                        max: q.maxScore,
+                        userText: rawText || '(Tidak dijawab)',
+                        keyText: q.displayKey
+                    });
+                }
+            });
+
+            return {
+                mcScore,
+                essayScore,
+                totalScore: mcScore + essayScore,
+                topicStats,
+                mcDetails,
+                essayDetails
+            };
+        }
+
+        // 10. TAMPILKAN HALAMAN HASIL
+        function finishQuiz() {
+            clearInterval(state.timerInterval);
+            state.endTime = new Date();
+
+            const result = evaluateQuiz();
+
+            // Switch Views
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('quizHeaderInfo').classList.add('hidden');
+            document.getElementById('resultView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Isi Identitas & Waktu
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('reportDate').textContent = state.endTime.toLocaleDateString('id-ID', optionsDate);
+            const usedSeconds = (90 * 60) - state.timeRemaining;
+            const usedMins = Math.max(1, Math.round(usedSeconds / 60));
+            document.getElementById('reportDuration').textContent = `Durasi Pengerjaan: ${usedMins} Menit`;
+
+            document.getElementById('repName').textContent = `: ${state.studentName}`;
+            document.getElementById('repClass').textContent = `: ${state.studentClass}`;
+            document.getElementById('repMcScore').textContent = `: ${result.mcScore} / 45 poin`;
+            document.getElementById('repEssayScore').textContent = `: ${result.essayScore} / 55 poin`;
+            document.getElementById('repTotalScore').textContent = result.totalScore;
+
+            const predEl = document.getElementById('repPredicate');
+            if (result.totalScore >= 90) {
+                predEl.innerHTML = ': <span class="text-emerald-600">Mumtaz / Sangat Baik (A)</span>';
+            } else if (result.totalScore >= 78) {
+                predEl.innerHTML = ': <span class="text-teal-600">Jayyid Jiddan / Baik (B)</span>';
+            } else if (result.totalScore >= 70) {
+                predEl.innerHTML = ': <span class="text-amber-600">Jayyid / Cukup (C - Tuntas KKM)</span>';
+            } else {
+                predEl.innerHTML = ': <span class="text-rose-600">Perlu Remedial / Latihan Ulang</span>';
+            }
+
+            // Render Analisis Kisi-Kisi
+            const topicContainer = document.getElementById('topicBreakdown');
+            topicContainer.innerHTML = '';
+            Object.entries(result.topicStats).forEach(([topic, stat]) => {
+                const pct = Math.round((stat.earned / stat.max) * 100);
+                const barColor = pct >= 75 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-700 mb-1.5">
+                        <span class="truncate pr-2">${topic}</span>
+                        <span class="shrink-0">${stat.earned}/${stat.max} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                topicContainer.appendChild(card);
+            });
+
+            // Render Tabel Pilihan Ganda
+            const mcTbody = document.getElementById('mcReviewTable');
+            mcTbody.innerHTML = '';
+            result.mcDetails.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = item.isCorrect ? 'bg-white' : 'bg-rose-50/40';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-bold text-slate-700">${item.id}</td>
+                    <td class="py-2 px-3 text-slate-600 max-w-md truncate">${item.question}</td>
+                    <td class="py-2 px-3 text-center font-bold ${item.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${item.userAns}</td>
+                    <td class="py-2 px-3 text-center font-bold text-slate-800">${item.correctAns}</td>
+                    <td class="py-2 px-3 text-center">
+                        ${item.isCorrect
+                            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Benar</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Salah</span>'}
+                    </td>
+                `;
+                mcTbody.appendChild(tr);
+            });
+
+            // Render Pembahasan Uraian
+            const essayContainer = document.getElementById('essayReviewList');
+            essayContainer.innerHTML = '';
+            result.essayDetails.forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/40 space-y-3 text-xs sm:text-sm';
+                
+                let headerHtml = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <span class="font-bold text-slate-900">Soal Uraian No. ${item.id}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg font-bold text-xs ${
+                            item.earned === item.max ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }">Skor Diperoleh: ${item.earned} / ${item.max}</span>
+                    </div>
+                    <div class="text-slate-700">${item.instruction}</div>
+                `;
+
+                if (item.type === 'multi') {
+                    let subHtml = '<div class="space-y-2 pt-1">';
+                    item.subResults.forEach(sr => {
+                        subHtml += `
+                            <div class="p-2.5 rounded-xl bg-white border ${sr.isCorrect ? 'border-emerald-200' : 'border-rose-200'}">
+                                <div class="font-semibold text-slate-800 mb-1">${sr.label}</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+                                    <div>Jawabanmu: <span class="font-bold ${sr.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${sr.userVal}</span></div>
+                                    <div>Kunci Jawaban: <span class="font-bold text-slate-800">${sr.keyVal}</span></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    subHtml += '</div>';
+                    box.innerHTML = headerHtml + subHtml;
+                } else {
+                    box.innerHTML = headerHtml + `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2 text-xs">
+                            <div>
+                                <span class="font-bold text-slate-600 block mb-0.5">Jawabanmu:</span>
+                                <p class="text-slate-800 whitespace-pre-line bg-slate-50 p-2 rounded-lg">${item.userText}</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-emerald-700 block mb-0.5">Pedoman / Contoh Jawaban Benar:</span>
+                                <p class="text-slate-700 bg-emerald-50/70 p-2 rounded-lg">${item.keyText}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                essayContainer.appendChild(box);
+            });
+        }
+
+        // 11. DOWNLOAD LAPORAN PDF
+        function downloadPDFReport() {
+            const btn = document.getElementById('downloadPdfBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span>Memproses PDF...</span>`;
+
+            const element = document.getElementById('pdfReportContainer');
+            const cleanName = state.studentName.replace(/[^a-zA-Z0-9]/g, '_');
+            const cleanClass = state.studentClass.replace(/\s+/g, '_');
+            const filename = `Laporan_ASAS_Inggris_${cleanName}_${cleanClass}.pdf`;
+
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }).catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                showModal('Info Unduhan', 'Jika unduhan otomatis terblokir browser, silakan gunakan fitur Print (Ctrl+P) lalu pilih "Save as PDF".');
+            });
+        }
+
+        // 12. RESET TRYOUT
+        function resetQuiz() {
+            showModal('Ulangi TryOut?', 'Semua jawaban sebelumnya akan dihapus dan kamu akan kembali ke halaman pengisian nama & kelas.', [
+                {
+                    label: 'Batal',
+                    className: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm'
+                },
+                {
+                    label: 'Ya, Ulangi',
+                    className: 'px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700',
+                    onClick: () => {
+                        state.answers = {};
+                        state.flagged = {};
+                        state.currentIndex = 0;
+                        state.timeRemaining = 90 * 60;
+                        document.getElementById('resultView').classList.add('hidden');
+                        document.getElementById('loginView').classList.remove('hidden');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                }
+            ]);
+        }
+    </script>
+</body>
+</html>
